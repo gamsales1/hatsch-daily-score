@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hatsch Vibe Score</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fdfbf7; color: #1a2a44; }
+        .mate-card { transition: transform 0.2s; }
+        .mate-card:active { transform: scale(0.95); }
+        .confetti { position: fixed; font-size: 2rem; pointer-events: none; z-index: 100; animation: fly 2s ease-out forwards; }
+        @keyframes fly { 
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-500px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-6 max-w-md mx-auto pb-20">
+
+    <header class="text-center mb-8">
+        <div class="inline-block bg-[#1a2a44] text-white p-6 rounded-[2.5rem] shadow-xl border-b-4 border-blue-900">
+            <div class="w-24 h-24 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-3 text-5xl border-2 border-white/20">
+                🕶️
+            </div>
+            <h1 class="text-xl font-800">Social Worker Pa</h1>
+            <p id="pa-message" class="text-sm opacity-90 italic px-4 mt-1">"Your vibe is your power. Let's do the work."</p>
+        </div>
+    </header>
+
+    <section class="mb-8 bg-white p-6 rounded-3xl shadow-sm border border-orange-100">
+        <div class="flex justify-between items-end mb-2">
+            <div>
+                <h2 class="text-xs uppercase tracking-widest text-gray-400 font-bold">Daily Progress</h2>
+                <h3 class="font-800 text-xl text-gray-800">Your Hatsch Vibe Score</h3>
+            </div>
+            <span id="score-display" class="text-orange-500 font-900 text-3xl">0</span><span class="text-gray-300 font-bold">/100</span>
+        </div>
+        <div class="w-full bg-gray-100 h-5 rounded-full overflow-hidden border border-gray-50">
+            <div id="progress-fill" class="bg-gradient-to-r from-orange-400 to-orange-500 h-full transition-all duration-700" style="width: 0%"></div>
+        </div>
+        
+        <div id="summary-box" class="mt-4 p-3 rounded-2xl bg-orange-50 text-sm font-medium text-orange-800 text-center">
+            👋 <strong>Ready?</strong> Pick a Hatsch Mate to start your check-in.
+        </div>
+    </section>
+
+    <div id="mates-grid" class="grid grid-cols-1 gap-4">
+        </div>
+
+    <div class="mt-12 text-center">
+        <a href="https://www.youtube.com/@SocialWorkerPa/" target="_blank" class="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-4 rounded-2xl font-bold shadow-lg hover:bg-red-700 transition-colors">
+            <span>📺</span> Watch Social Worker Pa
+        </a>
+    </div>
+
+    <div id="modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-6 z-50 backdrop-blur-sm">
+        <div class="bg-white w-full max-h-[85vh] overflow-y-auto rounded-[2.5rem] p-8 shadow-2xl">
+            <div id="modal-header" class="text-center mb-6">
+                <span id="modal-emoji" class="text-6xl"></span>
+                <h3 id="modal-name" class="text-3xl font-800 mt-2"></h3>
+                <p id="modal-desc" class="text-gray-500 mt-1 font-medium"></p>
+            </div>
+            <div id="task-list" class="space-y-4">
+                </div>
+            <button onclick="closeModal()" class="w-full mt-8 py-4 bg-gray-100 text-gray-500 rounded-2xl font-bold uppercase tracking-widest text-xs">Back to Universe</button>
+        </div>
+    </div>
+
+    <script>
+        const mates = [
+            { 
+                name: "The Spark", emoji: "⚡", color: "#FF9F1C", 
+                desc: "Get your energy moving when things feel heavy.",
+                tasks: [
+                    { title: "5 Mins Movement", ex: "Shake your arms, do 10 jumps, or a quick stretch." },
+                    { title: "Tiny Task Win", ex: "Fold 1 shirt, clear 1 tab on your phone, or drink water." },
+                    { title: "Fresh Air Reset", ex: "Step outside or open a window for 2 minutes." }
+                ] 
+            },
+            { 
+                name: "The Rock", emoji: "🪨", color: "#2E4057", 
+                desc: "Stay steady when the world feels overwhelming.",
+                tasks: [
+                    { title: "5-4-3-2-1 Grounding", ex: "Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste." },
+                    { title: "3 Anchor Breaths", ex: "Breathe in deep, hold for a second, then breathe out slow like you're blowing through a straw." },
+                    { title: "Notice the Weight", ex: "Say: 'I’m noticing a heavy feeling right now' and just let it sit there." }
+                ] 
+            },
+            { 
+                name: "The Sherlock", emoji: "🔍", color: "#6A4C93", 
+                desc: "Fact-check your thoughts and see what's real.",
+                tasks: [
+                    { title: "Truth Check", ex: "Ask: Is this thought 100% true, or is it just a loud feeling?" },
+                    { title: "Friend Filter", ex: "What would you tell a friend who was having this exact thought?" },
+                    { title: "Evidence Hunt", ex: "Find one small reason why your worry might not come true." }
+                ] 
+            },
+            { 
+                name: "The Joe", emoji: "🦘", color: "#F9C74F", 
+                desc: "Break down big goals into tiny, brave steps.",
+                tasks: [
+                    { title: "The 3-Bite Rule", ex: "Take one big job and list just the first 3 tiny steps." },
+                    { title: "Small Brave Act", ex: "Try raising your hand in class, ordering your own food, or making a phone call." },
+                    { title: "Try a New Flavor", ex: "Try one small new thing today, like a different snack or a new song." }
+                ] 
+            },
+            { 
+                name: "The Vibe", emoji: "🌊", color: "#1a1a1a", 
+                desc: "Ride the waves of your big emotions.",
+                tasks: [
+                    { title: "Name the Feelings", ex: "Give it a label, like 'The Buzz', 'The Fog', or 'The Twist'." },
+                    { title: "Body Map", ex: "Where is it? Tight chest? Heavy head? Butterflies? Just notice the spot." },
+                    { title: "Cooling Skill", ex: "Splash cold water on your face or listen to one calm song." }
+                ] 
+            },
+            { 
+                name: "The Bridge", emoji: "🌉", color: "#EF476F", 
+                desc: "Connect with your people and your world.",
+                tasks: [
+                    { title: "The 'Hey' Text", ex: "Send a simple check-in text to one friend or family member." },
+                    { title: "Human Interest", ex: "Ask one person: 'What was the best part of your day?'" },
+                    { title: "Shared Space", ex: "Sit in a room with others for 10 mins, even if you’re quiet." }
+                ] 
+            },
+            { 
+                name: "The Nav", emoji: "🧭", color: "#999", 
+                desc: "Find your direction and stay on your path.",
+                tasks: [
+                    { title: "Values Check", ex: "What’s one thing that actually matters to you today?" },
+                    { title: "The 'Why'", ex: "Why do you want to feel better? Remind yourself of your goal." },
+                    { title: "Weekly Goal", ex: "Pick one small thing you want to achieve by the end of the week." }
+                ] 
+            }
+        ];
+
+        let score = 0;
+        const today = new Date().toDateString();
+
+        function init() {
+            const savedDate = localStorage.getItem('vibeDate');
+            if (savedDate !== today) {
+                score = 0;
+                localStorage.setItem('vibeDate', today);
+                localStorage.setItem('vibeScore', 0);
+            } else {
+                score = parseInt(localStorage.getItem('vibeScore')) || 0;
+            }
+            renderMates();
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('progress-fill').style.width = score + '%';
+            localStorage.setItem('vibeScore', score);
+
+            const summary = document.getElementById('summary-box');
+            if (score >= 100) {
+                summary.innerHTML = "🏆 <strong>Universe Leveled Up!</strong> You've hit 100. Great work taking care of your vibe today.";
+            } else if (score >= 50) {
+                summary.innerHTML = "✨ <strong>Solid Momentum.</strong> Over halfway! You're showing up for yourself.";
+            } else if (score > 0) {
+                summary.innerHTML = "🌱 <strong>Great Start.</strong> Every point is a win. You're building the foundation.";
+            } else {
+                summary.innerHTML = "👋 <strong>Ready?</strong> Pick a Hatsch Mate below to start your check-in.";
+            }
+        }
+
+        function renderMates() {
+            const grid = document.getElementById('mates-grid');
+            grid.innerHTML = mates.map((mate, index) => `
+                <div onclick="openMate(${index})" class="mate-card bg-white p-5 rounded-3xl shadow-sm border-l-8 flex items-center gap-4 cursor-pointer" style="border-color: ${mate.color}">
+                    <span class="text-4xl">${mate.emoji}</span>
+                    <div>
+                        <h4 class="font-800 text-gray-800">${mate.name}</h4>
+                        <p class="text-xs text-gray-500 font-medium">${mate.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openMate(index) {
+            const mate = mates[index];
+            document.getElementById('modal-emoji').innerText = mate.emoji;
+            document.getElementById('modal-name').innerText = mate.name;
+            document.getElementById('modal-desc').innerText = mate.desc;
+            
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = mate.tasks.map(task => `
+                <button onclick="addScore(10)" class="w-full text-left p-4 rounded-2xl border-2 border-gray-50 hover:border-orange-200 hover:bg-orange-50 transition-all active:scale-95 group">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-gray-800">${task.title}</span>
+                        <span class="text-orange-500 font-bold text-xs">+10 VIBE</span>
+                    </div>
+                    <p class="text-sm text-gray-500 group-hover:text-orange-700">${task.ex}</p>
+                </button>
+            `).join('');
+
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+        }
+
+        function addScore(amount) {
+            if (score < 100) {
+                score += amount;
+                if (score > 100) score = 100;
+                updateUI();
+                if (score === 100) celebrate();
+            }
+            closeModal();
+        }
+
+        function celebrate() {
+            const emojis = ['🎉', '✨', '⚡', '🪨', '🔍', '🔥', '🙌'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'confetti';
+                    el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.top = '100vh';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 2000);
+                }, i * 100);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('modal').classList.remove('flex');
+        }
+
+        init();
+    </script>
+</body>
+</html>
